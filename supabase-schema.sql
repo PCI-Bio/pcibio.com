@@ -70,7 +70,7 @@ create policy "own cart - delete"
 
 
 -- ============================================================================
--- orders — one row per checkout, transitioned to paid by the Stripe webhook
+-- orders — one row per checkout, marked paid (and refunded) by the Stripe webhook
 -- ============================================================================
 create table if not exists public.orders (
   id         uuid primary key default gen_random_uuid(),
@@ -94,22 +94,23 @@ alter table public.orders add constraint orders_status_valid
   check (status in ('submitted','paid','shipped','completed','cancelled','refunded'))
   not valid;
 
--- SECURITY: block clients from creating an order that is already 'paid'.
+-- SECURITY: block clients from creating an order that is already 'paid', or one
+-- that carries a payment id (reference): refunds find their order by it.
 -- Insert policy alone can't check this, so we enforce with a BEFORE INSERT
--- trigger that clamps status to 'submitted' when the caller is a normal
--- authenticated user. Service-role (webhook) is allowed to insert with any
--- status (rarely used, but useful for backfills / manual entry).
+-- trigger for normal authenticated users. Server-side calls with the service key
+-- may insert with any status (rarely used, but useful for backfills / manual entry).
+-- The function runs as the caller (not security definer), so current_user is the
+-- caller's role: 'authenticated'/'anon' for browser calls, 'service_role' for the
+-- server. (As security definer it would always see the function's owner.)
 create or replace function public.orders_force_submitted_on_insert()
 returns trigger
 language plpgsql
-security definer
 set search_path = public
 as $$
 begin
-  -- current_user is 'authenticator'/'authenticated'/'anon' for browser calls
-  -- and 'service_role' for server-side calls with the service key.
   if current_user <> 'service_role' then
     new.status := 'submitted';
+    new.reference := null;
   end if;
   return new;
 end;
