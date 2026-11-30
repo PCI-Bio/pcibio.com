@@ -29,21 +29,23 @@ function initAuthWidget() {
   window.pciOpenAuth = () => openModal(modal);
 
   // Insert a submitted-order row for the signed-in user (surfaced on Your Orders).
-  window.pciLogOrder = async ({ items, subtotal, currency = 'USD', reference = null }) => {
+  // The payment id (reference) is written only by the Stripe webhook.
+  window.pciLogOrder = async ({ items, subtotal, currency = 'USD' }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return null;
     const { data: row, error } = await supabase
       .from('orders')
-      .insert({ user_id: data.user.id, items, subtotal, currency, reference, status: 'submitted' })
+      .insert({ user_id: data.user.id, items, subtotal, currency, status: 'submitted' })
       .select().single();
     if (error) console.warn('order log failed', error);
     return row;
   };
 
   // The signed-in user's email, or null (checkout.js passes it to Stripe).
+  // Read from the saved session: no second round trip right before the redirect.
   window.pciUserEmail = async () => {
-    const { data } = await supabase.auth.getUser();
-    return data.user?.email || null;
+    const { data } = await supabase.auth.getSession();
+    return data.session?.user?.email || null;
   };
 
   // Reusable toast for other modules (e.g. checkout.js).

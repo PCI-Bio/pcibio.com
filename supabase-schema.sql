@@ -94,7 +94,8 @@ alter table public.orders add constraint orders_status_valid
   check (status in ('submitted','paid','shipped','completed','cancelled','refunded'))
   not valid;
 
--- SECURITY: block clients from creating an order that is already 'paid'.
+-- SECURITY: block clients from creating an order that is already 'paid', or one
+-- that carries a payment id (reference): refunds find their order by it.
 -- Insert policy alone can't check this, so we enforce with a BEFORE INSERT
 -- trigger that clamps status to 'submitted' when the caller is a normal
 -- authenticated user. Service-role (webhook) is allowed to insert with any
@@ -110,6 +111,7 @@ begin
   -- and 'service_role' for server-side calls with the service key.
   if current_user <> 'service_role' then
     new.status := 'submitted';
+    new.reference := null;
   end if;
   return new;
 end;

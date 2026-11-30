@@ -44,6 +44,41 @@ export function buyerEmail(value) {
   return email;
 }
 
+// Orders are created by Supabase with uuid ids; anything else cannot be an order.
+const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function sessionParams({ line_items, origin, orderId }) {
+  return {
+    mode: 'payment',
+    payment_method_types: ['card'],
+    line_items,
+    success_url: `${origin}/checkout-success.html?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/checkout-cancel.html`,
+    ...(orderId ? { client_reference_id: orderId } : {}),
+    metadata: {
+      source: 'pcibio-web',
+      ...(orderId ? { orderId } : {}),
+    },
+    shipping_address_collection: { allowed_countries: ['US'] },
+    billing_address_collection: 'required',
+    allow_promotion_codes: false,
+  };
+}
+
+// Stripe can refuse an email that our check let through. Then the buyer types
+// it on Stripe's page instead of the checkout failing.
+export async function createSession(stripe, params, email) {
+  if (!email) return stripe.checkout.sessions.create(params);
+  try {
+    return await stripe.checkout.sessions.create({ ...params, customer_email: email });
+  } catch (err) {
+    if (err?.type === 'StripeInvalidRequestError' && err?.param === 'customer_email') {
+      return stripe.checkout.sessions.create(params);
+    }
+    throw err;
+  }
+}
+
 function pickOrigin(req) {
   const origin = req.headers.origin;
   if (origin && ALLOWED_ORIGINS.includes(origin)) return origin;
@@ -70,7 +105,7 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const items = Array.isArray(body.items) ? body.items : [];
-    const orderId = typeof body.orderId === 'string' ? body.orderId.slice(0, 64) : undefined;
+    const orderId = typeof body.orderId === 'string' && ORDER_ID.test(body.orderId) ? body.orderId : undefined;
     const email = buyerEmail(body.email);
 
     if (items.length === 0) {
@@ -113,26 +148,12 @@ export default async function handler(req, res) {
     const stripe = new Stripe(secret);
     const origin = pickOrigin(req);
 
-    const session = await stripe.checkout.sessions.create({
-      mode: 'payment',
-      payment_method_types: ['card'],
-      line_items,
-      success_url: `${origin}/checkout-success.html?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/checkout-cancel.html`,
-      ...(orderId ? { client_reference_id: orderId } : {}),
-      ...(email ? { customer_email: email } : {}),
-      metadata: {
-        source: 'pcibio-web',
-        ...(orderId ? { orderId } : {}),
-      },
-      shipping_address_collection: { allowed_countries: ['US'] },
-      billing_address_collection: 'required',
-      allow_promotion_codes: false,
-    });
+    const session = await createSession(stripe, sessionParams({ line_items, origin, orderId }), email);
 
     return res.status(200).json({ url: session.url, amount });
   } catch (err) {
-    console.error('stripe-checkout error', err);
+    // Type and code only: a Stripe message can quote the buyer's email.
+    console.error('stripe-checkout error', err?.type || err?.name, err?.code, err?.param, err?.requestId);
     return res.status(500).json({ error: 'Unexpected error starting payment.' });
   }
 }
