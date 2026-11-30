@@ -152,8 +152,9 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ url: session.url, amount });
   } catch (err) {
-    // Type and code only: a Stripe message can quote the buyer's email.
-    console.error('stripe-checkout error', err?.type || err?.name, err?.code, err?.param, err?.requestId);
+    // A Stripe error's message can quote the buyer's email: log its type and code
+    // only. Other errors (a bug, the network) keep their message.
+    console.error('stripe-checkout error', err?.type || err?.name, err?.code, err?.param, err?.requestId, err?.type ? '' : err?.message);
     return res.status(500).json({ error: 'Unexpected error starting payment.' });
   }
 }

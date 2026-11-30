@@ -87,6 +87,9 @@ test('a paid checkout marks the order paid and records the payment id', async ()
   assert.deepEqual(orders[0], { id: OID, status: 'paid', reference: 'pi_1' });
   assert.equal(calls[0].init.headers.apikey, 'sb_secret_test_only');
   assert.equal(calls[0].init.headers.authorization, undefined);
+  // Without it Supabase answers 204 with no rows, and every update would look like a miss.
+  assert.equal(calls[0].init.headers.prefer, 'return=representation');
+  assert.match(calls[0].url, /&select=id$/);
 });
 
 test('a full refund marks the paid order refunded', async () => {
@@ -96,6 +99,7 @@ test('a full refund marks the paid order refunded', async () => {
   assert.equal(res.code, 200);
   assert.deepEqual(res.body, { ok: true });
   assert.equal(orders[0].status, 'refunded');
+  assert.equal(calls[1].init.headers.prefer, 'return=representation');
 });
 
 test('a refund that arrives before the paid event still wins', async () => {

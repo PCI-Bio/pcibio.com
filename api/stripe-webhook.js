@@ -206,7 +206,7 @@ async function markRefunded(charge, res, supaUrl, serviceKey, stripe) {
     console.warn('stripe-webhook: refund with no matching order', paymentIntent);
     return res.status(200).json({ ok: true, note: 'no order for this payment' });
   } catch (err) {
-    console.error('stripe-webhook refund error', err?.type || err?.name, err?.code, err?.requestId);
+    console.error('stripe-webhook refund error', err?.type || err?.name, err?.code, err?.requestId, err?.type ? '' : err?.message);
     return res.status(500).json({ error: 'Webhook processing error.' });
   }
 }
