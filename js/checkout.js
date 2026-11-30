@@ -34,6 +34,9 @@ async function startCheckout({ items, orderId } = {}) {
 
   toast('Opening secure checkout…');
 
+  // The signed-in buyer's email, so Stripe's page does not ask for it again.
+  const email = window.pciUserEmail ? await window.pciUserEmail().catch(() => null) : null;
+
   let session;
   try {
     // Only codes, quantities, and display names go to the server. The server
@@ -49,6 +52,7 @@ async function startCheckout({ items, orderId } = {}) {
           name: i.name,
         })),
         orderId,
+        ...(email ? { email } : {}),
       }),
     });
     // An empty or non-JSON body (e.g. a platform error page) must not surface

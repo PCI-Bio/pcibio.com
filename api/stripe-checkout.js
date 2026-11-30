@@ -35,6 +35,15 @@ function setCors(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'content-type');
 }
 
+// The signed-in buyer's email, so Stripe does not ask for it again. It only
+// fills in the email on Stripe's page; it never changes what is charged.
+export function buyerEmail(value) {
+  if (typeof value !== 'string') return undefined;
+  const email = value.trim();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return undefined;
+  return email;
+}
+
 function pickOrigin(req) {
   const origin = req.headers.origin;
   if (origin && ALLOWED_ORIGINS.includes(origin)) return origin;
@@ -62,6 +71,7 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const items = Array.isArray(body.items) ? body.items : [];
     const orderId = typeof body.orderId === 'string' ? body.orderId.slice(0, 64) : undefined;
+    const email = buyerEmail(body.email);
 
     if (items.length === 0) {
       return res.status(400).json({ error: 'Your cart is empty.' });
@@ -110,6 +120,7 @@ export default async function handler(req, res) {
       success_url: `${origin}/checkout-success.html?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/checkout-cancel.html`,
       ...(orderId ? { client_reference_id: orderId } : {}),
+      ...(email ? { customer_email: email } : {}),
       metadata: {
         source: 'pcibio-web',
         ...(orderId ? { orderId } : {}),

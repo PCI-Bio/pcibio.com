@@ -70,7 +70,7 @@ create policy "own cart - delete"
 
 
 -- ============================================================================
--- orders — one row per checkout, transitioned to paid by the Stripe webhook
+-- orders — one row per checkout, marked paid (and refunded) by the Stripe webhook
 -- ============================================================================
 create table if not exists public.orders (
   id         uuid primary key default gen_random_uuid(),

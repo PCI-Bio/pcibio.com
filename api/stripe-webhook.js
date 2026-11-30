@@ -5,8 +5,8 @@
 // Setup:
 //   • Stripe → Developers → Webhooks → add endpoint
 //     https://<your-domain>/api/stripe-webhook
-//     Events: checkout.session.completed  (async payment events optional:
-//     checkout.session.async_payment_succeeded / _failed)
+//     Events: checkout.session.completed, checkout.session.async_payment_succeeded,
+//     charge.refunded
 //   • Env vars (Vercel, server-side, NOT VITE_):
 //       STRIPE_SECRET_KEY         — sk_live_... (or sk_test_...)
 //       STRIPE_WEBHOOK_SECRET     — whsec_... shown when you add the endpoint
@@ -17,6 +17,8 @@
 //
 // We verify the Stripe signature, confirm the session is fully paid, and
 // mark the matching order (by client_reference_id / metadata.orderId) paid.
+// When a payment is refunded in full, we mark the order with that payment
+// (orders.reference = the PaymentIntent id, written when it was paid) refunded.
 
 import Stripe from 'stripe';
 
@@ -78,6 +80,10 @@ export default async function handler(req, res) {
     'checkout.session.async_payment_succeeded',
   ]);
 
+  if (event.type === 'charge.refunded') {
+    return markRefunded(event.data.object || {}, res, supaUrl, serviceKey);
+  }
+
   if (!paidEvents.has(event.type)) {
     return res.status(200).json({ ok: true, note: `ignored event ${event.type}` });
   }
@@ -99,8 +105,10 @@ export default async function handler(req, res) {
   }
 
   try {
+    // Only a new or already-paid order becomes paid: Stripe may resend this event
+    // late, and it must not undo a refund or a later status.
     const patchRes = await fetch(
-      `${supaUrl}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`,
+      `${supaUrl}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}&status=in.(submitted,paid)`,
       {
         method: 'PATCH',
         headers: supabaseHeaders(serviceKey),
@@ -118,6 +126,49 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('stripe-webhook error', err);
+    return res.status(500).json({ error: 'Webhook processing error.' });
+  }
+}
+
+// A refund in Stripe (Payments → the payment → Refund) sends charge.refunded.
+// Only a full refund changes the order; after a partial refund the order keeps
+// its status and Stripe shows the refunded amount.
+async function markRefunded(charge, res, supaUrl, serviceKey) {
+  if (!charge.refunded) {
+    return res.status(200).json({ ok: true, note: 'partial refund; order unchanged' });
+  }
+  const paymentIntent = typeof charge.payment_intent === 'string'
+    ? charge.payment_intent
+    : charge.payment_intent?.id;
+  if (!paymentIntent) {
+    console.warn('stripe-webhook: refunded charge without a payment_intent', charge.id);
+    return res.status(200).json({ ok: true, note: 'no payment_intent on charge' });
+  }
+
+  try {
+    const patchRes = await fetch(
+      `${supaUrl}/rest/v1/orders?reference=eq.${encodeURIComponent(paymentIntent)}&select=id`,
+      {
+        method: 'PATCH',
+        headers: { ...supabaseHeaders(serviceKey), prefer: 'return=representation' },
+        body: JSON.stringify({ status: 'refunded' }),
+      }
+    );
+    if (!patchRes.ok) {
+      const detail = await patchRes.text();
+      console.error('order refund patch failed', patchRes.status, detail);
+      return res.status(500).json({ error: 'Could not update order.' });
+    }
+    const rows = await patchRes.json().catch(() => []);
+    if (!Array.isArray(rows) || rows.length === 0) {
+      // Not every payment is a shop order (an invoice, a payment made by hand in
+      // Stripe). Answer 200 so Stripe does not keep resending it.
+      console.warn('stripe-webhook: refund with no matching order', paymentIntent);
+      return res.status(200).json({ ok: true, note: 'no order for this payment' });
+    }
+    return res.status(200).json({ ok: true });
+  } catch (err) {
+    console.error('stripe-webhook refund error', err);
     return res.status(500).json({ error: 'Webhook processing error.' });
   }
 }

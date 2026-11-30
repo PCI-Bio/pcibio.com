@@ -211,7 +211,7 @@ function orderCard(o) {
   const items = Array.isArray(o.items) ? o.items : [];
   const date = new Date(o.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   const total = o.subtotal != null ? `$${Number(o.subtotal).toFixed(2)}` : '';
-  const statusColor = { submitted: 'bg-blue-50 text-blue-700', paid: 'bg-teal-50 text-teal', shipped: 'bg-indigo-50 text-indigo-700', completed: 'bg-teal-50 text-teal', cancelled: 'bg-gray-100 text-gray-500' }[o.status] || 'bg-gray-100 text-gray-700';
+  const statusColor = { submitted: 'bg-blue-50 text-blue-700', paid: 'bg-teal-50 text-teal', shipped: 'bg-indigo-50 text-indigo-700', completed: 'bg-teal-50 text-teal', cancelled: 'bg-gray-100 text-gray-500', refunded: 'bg-gray-100 text-gray-500' }[o.status] || 'bg-gray-100 text-gray-700';
   return `
     <div class="border border-gray-200 rounded-xl overflow-hidden">
       <div class="bg-gray-50 border-b border-gray-200 px-5 py-3 flex items-center justify-between text-xs">

@@ -40,6 +40,12 @@ function initAuthWidget() {
     return row;
   };
 
+  // The signed-in user's email, or null (checkout.js passes it to Stripe).
+  window.pciUserEmail = async () => {
+    const { data } = await supabase.auth.getUser();
+    return data.user?.email || null;
+  };
+
   // Reusable toast for other modules (e.g. checkout.js).
   window.pciToast = (message, kind) => toast(message, kind);
 
