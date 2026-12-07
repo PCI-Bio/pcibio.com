@@ -74,7 +74,7 @@ are served as-is; update the sitemap's `lastmod` when a page changes.
 | `education.html` | Entry point to the pcibio.ai education modules, demo, cases, published science |
 | `about.html`, `contact.html` | Team, location, partners; contact form (Supabase `inquiries`) |
 | `account.html`, `checkout-*.html` | Shop account and checkout result pages |
-| `privacy.html`, `terms.html` | Legal pages (text under review with counsel) |
+| `privacy.html`, `terms.html` | Privacy Policy and Terms of Use: one text shared word for word with pcibio.ai's privacy.html and terms.html; change both together |
 | `404.html` | Not found |
 
 Research use only — not for use in diagnostic procedures.

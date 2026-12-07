@@ -154,7 +154,7 @@ function openAccountPopover(anchor, user) {
     </a>
     <a class="pci-acct-item" href="account.html#orders">
       <span class="pci-acct-icon"><svg viewBox="0 0 448 512" fill="currentColor"><path d="M50.7 58.5L0 160l208 0 0-128L93.7 32C75.5 32 58.9 42.3 50.7 58.5zM240 160l208 0L397.3 58.5C389.1 42.3 372.5 32 354.3 32L240 32l0 128zm208 32L0 192 0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-224z"/></svg></span>
-      <div><div class="pci-acct-label">Your Orders</div><div class="pci-acct-desc">Track, return, or reorder</div></div>
+      <div><div class="pci-acct-label">Your Orders</div><div class="pci-acct-desc">Track or reorder</div></div>
     </a>
     <a class="pci-acct-item" href="account.html#address">
       <span class="pci-acct-icon"><svg viewBox="0 0 384 512" fill="currentColor"><path d="M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"/></svg></span>
@@ -252,6 +252,7 @@ function buildModal() {
         <input type="password" required placeholder="Password" class="pci-auth-input pci-auth-pass" autocomplete="current-password" minlength="8" />
         <button type="submit" class="pci-auth-submit">Sign in</button>
       </form>
+      <p class="pci-auth-legal">By signing in or creating an account you agree to our <a href="/terms.html">Terms of Use</a> and <a href="/privacy.html">Privacy Policy</a>.</p>
       <p class="pci-auth-msg" hidden></p>
       <button type="button" class="pci-auth-resend-inline" hidden>Resend confirmation email</button>
       <p class="pci-auth-toggle">New to PCI? <a href="#" class="pci-auth-switch">Create an account</a></p>
@@ -476,8 +477,8 @@ function injectStyles() {
     #main-navbar[class*="bg-white"] .pci-account-btn{color:#0f172a}
     #main-navbar[class*="bg-white"] .pci-account-btn:hover{color:#0a7d68}
     .pci-auth-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(6,26,56,.45);
-      backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px}
-    .pci-auth-modal{position:relative;background:#fff;border-radius:24px;max-width:400px;width:100%;
+      backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+    .pci-auth-modal{position:relative;background:#fff;border-radius:24px;max-width:400px;width:100%;margin:auto;
       padding:32px;box-shadow:0 24px 60px rgba(6,26,56,.28);font-family:"IBM Plex Sans",sans-serif}
     .pci-auth-modal h3{font:700 22px/1.2 "IBM Plex Sans",sans-serif;color:#0b2e5f;margin:0 0 8px}
     .pci-auth-sub{font-size:13px;color:#475569;margin:0 0 20px}
@@ -547,6 +548,8 @@ function injectStyles() {
       background:linear-gradient(135deg,#1b4fd8,#0b2e5f);color:#fff;display:flex;
       align-items:center;justify-content:center;margin:0 auto 16px}
     .pci-auth-hint{font-size:12px;color:#64748b;margin:-8px 0 16px}
+    .pci-auth-legal{font-size:12px;line-height:1.5;color:#475569;text-align:center;margin:10px 0 0}
+    .pci-auth-legal a{color:#0b2e5f;text-decoration:underline;text-underline-offset:2px}
     .pci-auth-resend-inline{margin-top:8px;background:none;border:none;padding:0;color:#0a7d68;
       font:600 13px "IBM Plex Sans",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
     .pci-auth-resend-inline:disabled{color:#94a3b8;cursor:default;text-decoration:none}

@@ -10,6 +10,21 @@
       "source": "/viewer",
       "destination": "https://pcibio.ai/platform",
       "permanent": true
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy.html",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-use",
+      "destination": "/terms.html",
+      "permanent": true
+    },
+    {
+      "source": "/disclaimer",
+      "destination": "/terms.html#research-use",
+      "permanent": true
     }
   ],
   "headers": [
