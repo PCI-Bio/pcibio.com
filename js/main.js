@@ -12,11 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileMenu = document.getElementById('mobile-menu');
 
   let isNavbarHovered = false;
+  // A page with no dark band under the header (the account page) marks the header data-solid: the bar stays
+  // white there, so the logo, the links and the PCI - AI pill are never white on a light page.
+  const alwaysWhite = !!navbar && navbar.hasAttribute('data-solid');
 
   const updateNavbarState = () => {
     if (!navbar) return;
     const isScrolled = window.scrollY > 20;
-    const shouldBeWhite = isScrolled || isNavbarHovered;
+    const shouldBeWhite = alwaysWhite || isScrolled || isNavbarHovered;
 
     const logoText = document.getElementById('nav-logo-text');
 
