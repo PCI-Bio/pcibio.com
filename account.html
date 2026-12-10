@@ -21,24 +21,25 @@
   <a href="#main" class="skip-link">Skip to content</a>
 
   <!-- HEADER NAVIGATION -->
-  <header id="main-navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-black/15 backdrop-blur-md border-b border-white/10 h-20">
+  <!-- data-solid: this page has no dark band under the header, so the bar stays white (js/main.js). -->
+  <header id="main-navbar" data-solid class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-white/95 backdrop-blur-md border-b border-gray-200/80 shadow-md h-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-20">
         <div class="flex items-center gap-3">
         <a href="index.html" class="flex items-center gap-2 focus:outline-none select-none group" id="nav-logo">
           <img src="logo.svg" alt="Precision Cellular Immunology Logo" class="h-11 w-auto object-contain shrink-0 transition-all duration-300 group-hover:scale-105" />
-          <span id="nav-logo-text" aria-label="PCI" class="select-none font-bold leading-none text-[38px] md:text-[44px] tracking-tight text-white transition-all duration-300 group-hover:scale-105" style="font-family:'IBM Plex Sans',sans-serif;font-weight:700;">PCI</span>
+          <span id="nav-logo-text" aria-label="PCI" class="select-none font-bold leading-none text-[38px] md:text-[44px] tracking-tight text-gray-900 transition-all duration-300 group-hover:scale-105" style="font-family:'IBM Plex Sans',sans-serif;font-weight:700;">PCI</span>
         </a>
         <a href="https://pcibio.ai" id="link-pci-ai" title="PCI - AI: the AI platform" class="pci-ai-link">PCI<span class="pci-ai-link__ai">&nbsp;- AI</span><span aria-hidden="true">&nbsp;&#8599;</span></a>
         </div>
         <nav class="hidden lg:flex items-center space-x-8">
-          <a href="index.html" class="nav-link text-white/85 text-sm font-medium transition-colors hover:text-white">Home</a>
-          <a href="products.html" class="nav-link text-white/85 text-sm font-medium transition-colors hover:text-white">Products</a>
-          <a href="controls.html" class="nav-link text-white/85 text-sm font-medium transition-colors hover:text-white">IHC Controls</a>
-          <a href="ai.html" class="nav-link text-white/85 text-sm font-medium transition-colors hover:text-white">AI platform</a>
-          <a href="education.html" class="nav-link text-white/85 text-sm font-medium transition-colors hover:text-white">Education</a>
-          <a href="about.html" class="nav-link text-white/85 text-sm font-medium transition-colors hover:text-white">About</a>
-          <a href="contact.html" class="nav-link text-white/85 text-sm font-medium transition-colors hover:text-white">Contact</a>
+          <a href="index.html" class="nav-link text-gray-600 text-sm font-medium transition-colors hover:text-pci-blue">Home</a>
+          <a href="products.html" class="nav-link text-gray-600 text-sm font-medium transition-colors hover:text-pci-blue">Products</a>
+          <a href="controls.html" class="nav-link text-gray-600 text-sm font-medium transition-colors hover:text-pci-blue">IHC Controls</a>
+          <a href="ai.html" class="nav-link text-gray-600 text-sm font-medium transition-colors hover:text-pci-blue">AI platform</a>
+          <a href="education.html" class="nav-link text-gray-600 text-sm font-medium transition-colors hover:text-pci-blue">Education</a>
+          <a href="about.html" class="nav-link text-gray-600 text-sm font-medium transition-colors hover:text-pci-blue">About</a>
+          <a href="contact.html" class="nav-link text-gray-600 text-sm font-medium transition-colors hover:text-pci-blue">Contact</a>
         </nav>
       </div>
     </div>

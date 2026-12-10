@@ -630,8 +630,10 @@ header *:focus-visible {
 /* ------------------------------------------------------------------
    The header's link to the AI platform site (pcibio.ai): an outlined
    pill. "PCI" and the arrow are blue, "- AI" is the AI accent green.
-   The header has two states (js/main.js): a dark glass bar over the
-   hero, and a white bar once the page scrolls or the pointer is on it.
+   The header has two states (js/main.js, js/product.js,
+   js/products-list.js): a dark glass bar over the hero, and a white
+   bar once the page scrolls or the pointer is on it. A page with no
+   dark band under the header (account.html) keeps the white bar.
    The pill follows the bar, so each part keeps its contrast: white
    with the bright accent over the hero; the action blue with the
    darker accent (both AA as text) on white.
