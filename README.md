@@ -63,6 +63,10 @@ cache headers for static assets, and the redirects: the retired `/viewer.html` a
 redirect permanently to https://pcibio.ai/platform. `public/robots.txt` and `public/sitemap.xml`
 are served as-is; update the sitemap's `lastmod` when a page changes.
 
+Page views and page speed are counted by Vercel Web Analytics and Speed Insights. A page that
+loads them pastes the same block before them, as the other pages do: it makes both record the
+page path only, without the query string or the part after `#`. `npm test` checks every page.
+
 ## Pages
 
 | File | Purpose |
